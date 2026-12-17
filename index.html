@@ -70,6 +70,8 @@
     }
 
     .toolbar {
+      --title-size: 18px;
+      --title-leading: 1.2;
       width: min(1180px, calc(100% - 48px));
       margin: 30px auto 28px;
       display: flex;
@@ -86,30 +88,31 @@
     .toolbar-title {
       margin: 0;
       font-family: "Jost", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 18px;
+      font-size: var(--title-size);
       font-weight: 500;
-      line-height: 1.2;
+      line-height: var(--title-leading);
       letter-spacing: .045em;
       white-space: nowrap;
     }
 
-    .toolbar-meta {
+    .toolbar-lead {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      gap: 18px;
+      min-width: 0;
     }
 
-    .spec {
-      padding: 7px 11px;
-      border: 1px solid rgba(75, 53, 50, .14);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .6);
-      color: rgba(75, 53, 50, .78);
+    .toolbar-specs {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      height: calc(var(--title-size) * var(--title-leading));
+      color: rgba(75, 53, 50, .74);
       font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 10px;
-      letter-spacing: .04em;
+      font-size: 8px;
+      line-height: 1.25;
+      letter-spacing: .02em;
       white-space: nowrap;
     }
 
@@ -117,11 +120,11 @@
       appearance: none;
       border: 0;
       border-radius: 999px;
-      padding: 10px 18px;
+      padding: 8px 14px;
       background: var(--ink);
       color: #fff;
       font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: .05em;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(75, 53, 50, .22);
@@ -249,13 +252,28 @@
     .is-empty { pointer-events: none; }
 
     @media (max-width: 760px) {
+      html, body { overflow-x: hidden; }
       .toolbar {
+        --title-size: 16px;
+        width: calc(100% - 24px);
+        gap: 14px;
         align-items: flex-start;
         flex-direction: column;
         margin-top: 16px;
+        margin-bottom: 20px;
+        padding: 14px 16px;
       }
-      .toolbar-meta { justify-content: flex-start; }
-      .calendar { padding-inline: 8px; }
+      .toolbar-lead { gap: 12px; }
+      .toolbar-specs { gap: 0; font-size: 7.5px; line-height: 1.2; }
+      .calendar { gap: 16px; padding: 0 8px 32px; }
+    }
+
+    @media screen {
+      html.is-fitted .page {
+        transform: scale(var(--page-scale, 1));
+        transform-origin: top center;
+        margin-bottom: calc((var(--page-scale, 1) - 1) * 210mm);
+      }
     }
 
     @media print {
@@ -298,7 +316,8 @@
     }
 
     .art:hover .art-upload,
-    .art:focus-within .art-upload {
+    .art:focus-within .art-upload,
+    .art.is-active .art-upload {
       opacity: 1;
       pointer-events: auto;
     }
@@ -340,7 +359,6 @@
     }
 
     .upload-hint,
-    .upload-rule,
     .upload-error {
       font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
       line-height: 1.4;
@@ -351,13 +369,6 @@
       font-size: 8pt;
       font-weight: 500;
       letter-spacing: .04em;
-    }
-
-    .upload-rule {
-      margin: 1.2mm 0 0;
-      font-size: 7pt;
-      letter-spacing: .04em;
-      color: rgba(255, 255, 255, .72);
     }
 
     .upload-reset {
@@ -389,22 +400,20 @@
     }
 
     @media (hover: none) {
-      .art-upload {
-        opacity: 1;
-        pointer-events: auto;
-        background: rgba(36, 26, 22, .36);
-      }
+      .art { cursor: pointer; }
     }
   </style>
 </head>
 <body>
   <header class="toolbar">
-    <div class="toolbar-title">2027日历-A5-左侧装订</div>
-    <div class="toolbar-meta">
-      <span class="spec">A5 148 × 210 mm</span>
-      <span class="spec">左 25 / 其余 15 mm</span>
-      <button class="print-button" type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    <div class="toolbar-lead">
+      <div class="toolbar-title">2027日历-A5-左侧装订</div>
+      <div class="toolbar-specs">
+        <span>A5 148 × 210 mm</span>
+        <span>边距：左25mm/其他15mm</span>
+      </div>
     </div>
+    <button class="print-button" type="button" onclick="window.print()">打印/导出</button>
   </header>
 
   <main class="calendar">
@@ -420,8 +429,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -450,8 +458,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -479,8 +486,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -509,8 +515,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -539,8 +544,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -570,8 +574,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -600,8 +603,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -630,8 +632,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -661,8 +662,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -691,8 +691,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -721,8 +720,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -751,8 +749,7 @@
           </svg>
           <span class="upload-btn-text">上传图片</span>
         </button>
-        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
-        <p class="upload-rule">自动居中裁切填满</p>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px 以上</p>
         <button class="upload-reset" type="button" hidden>恢复原图</button>
         <p class="upload-error" role="alert" hidden></p>
       </div>
@@ -771,6 +768,28 @@
     </div>
   </section>
   </main>
+  <script>
+    (() => {
+      const PAGE_WIDTH_PX = 148 * 96 / 25.4;
+      const GUTTER_PX = 16;
+      const root = document.documentElement;
+
+      const fitPagesToViewport = () => {
+        const viewportWidth = root.clientWidth || window.innerWidth;
+        const widthScale = (viewportWidth - GUTTER_PX) / PAGE_WIDTH_PX;
+        const scale = Math.max(0.2, Math.min(1, widthScale));
+        root.style.setProperty("--page-scale", scale.toFixed(4));
+        root.classList.toggle("is-fitted", scale < 0.9999);
+      };
+
+      fitPagesToViewport();
+      window.addEventListener("resize", fitPagesToViewport, { passive: true });
+      window.addEventListener("orientationchange", () => setTimeout(fitPagesToViewport, 60));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", fitPagesToViewport, { passive: true });
+      }
+    })();
+  </script>
 
 <script>
 (() => {
@@ -858,7 +877,6 @@
     const button = art.querySelector(".upload-btn");
     const buttonText = art.querySelector(".upload-btn-text");
     const resetButton = art.querySelector(".upload-reset");
-    const rule = art.querySelector(".upload-rule");
     const errorMessage = art.querySelector(".upload-error");
     if (!image || !input || !button) return;
 
@@ -912,7 +930,6 @@
         image.src = nextUrl;
         art.dataset.uploaded = "true";
         art.dataset.fitMode = fitMode;
-        rule.textContent = "已替换为自定义图片";
         resetButton.hidden = false;
         refreshLabel();
       } catch (error) {
@@ -932,11 +949,35 @@
       image.src = originalSource;
       delete art.dataset.uploaded;
       delete art.dataset.fitMode;
-      rule.textContent = "自动居中裁切填满";
       resetButton.hidden = true;
       clearError();
       refreshLabel();
     });
+
+    // Touch devices have no hover: first tap opens the overlay, tapping
+    // outside closes it. Hover-capable devices use the CSS hover state.
+    art.addEventListener("click", (event) => {
+      if (event.target.closest(".art-upload")) return;
+      if (window.matchMedia("(hover: hover)").matches) return;
+      document.querySelectorAll(".art.is-active").forEach((item) => {
+        if (item !== art) item.classList.remove("is-active");
+      });
+      art.classList.add("is-active");
+    });
+
+    art.addEventListener("pointerup", (event) => {
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      if (event.target.closest(".art-upload")) return;
+      document.querySelectorAll(".art.is-active").forEach((item) => {
+        if (item !== art) item.classList.remove("is-active");
+      });
+      art.classList.add("is-active");
+    });
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target.closest(".art")) return;
+    document.querySelectorAll(".art.is-active").forEach((item) => item.classList.remove("is-active"));
   });
 })();
 </script>
