@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>2027日历-A5-左侧装订 · 可换图版</title>
+  <style>
+    @font-face {
+      font-family: "Jost";
+      src: url("assets/fonts/Jost-Light.ttf") format("truetype");
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Jost";
+      src: url("assets/fonts/Jost-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Noto Sans SC";
+      src: url("assets/fonts/NotoSansSC-Light-subset.woff2") format("woff2");
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #4b3532;
+      --paper: #ffffff;
+      --page-w: 148mm;
+      --page-h: 210mm;
+      --margin-top: 15mm;
+      --margin-right: 15mm;
+      --margin-bottom: 15mm;
+      --margin-left: 25mm;
+      --content-w: 108mm;
+      --grid-w: 115mm;
+      --grid-shift: calc((var(--content-w) - var(--grid-w)) / 2);
+      --art-h: 72.963mm;
+      --head-gap: 6mm;
+      --head-h: 10mm;
+      --week-gap: 6mm;
+      --week-h: 4.2mm;
+      --days-gap: 1.4mm;
+      --row-h: 13.2395mm;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    @page {
+      size: A5 portrait;
+      margin: 0;
+    }
+
+    html {
+      background: #e9e4db;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e9e4db;
+      font-family: "Jost", "Noto Sans SC", sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      width: min(1180px, calc(100% - 48px));
+      margin: 30px auto 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px 22px;
+      border: 1px solid rgba(75, 53, 50, .16);
+      border-radius: 14px;
+      background: #f8f5ef;
+      box-shadow: 0 10px 30px rgba(58, 42, 36, .08);
+    }
+
+    .toolbar-title {
+      margin: 0;
+      font-family: "Jost", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: .045em;
+      white-space: nowrap;
+    }
+
+    .toolbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .spec {
+      padding: 7px 11px;
+      border: 1px solid rgba(75, 53, 50, .14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .6);
+      color: rgba(75, 53, 50, .78);
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 10px;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    .print-button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      background: var(--ink);
+      color: #fff;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      letter-spacing: .05em;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(75, 53, 50, .22);
+    }
+
+    .print-button:hover { background: #5d423e; }
+    .print-button:focus-visible { outline: 3px solid rgba(75, 53, 50, .28); outline-offset: 3px; }
+
+    .calendar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 0 16px 56px;
+    }
+
+    .page {
+      position: relative;
+      width: var(--page-w);
+      height: var(--page-h);
+      flex: 0 0 auto;
+      overflow: hidden;
+      padding: var(--margin-top) var(--margin-right) var(--margin-bottom) var(--margin-left);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 18px 45px rgba(58, 42, 36, .16);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .art {
+      width: 100%;
+      height: var(--art-h);
+      margin: 0;
+      overflow: hidden;
+      background: #ddd9cf;
+    }
+
+    .art img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--head-h);
+      margin-top: var(--head-gap);
+      line-height: 1;
+    }
+
+    .month-head h1,
+    .month-no {
+      margin: 0;
+      font-family: "Jost", sans-serif;
+      font-size: 25pt;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .month-head h1 { letter-spacing: .035em; }
+    .month-no { letter-spacing: .015em; }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      align-items: center;
+      width: var(--grid-w);
+      height: var(--week-h);
+      margin-top: var(--week-gap);
+      margin-left: var(--grid-shift);
+      margin-right: var(--grid-shift);
+      font-family: "Jost", sans-serif;
+      font-size: 14pt;
+      font-weight: 400;
+      line-height: var(--week-h);
+      text-align: center;
+      letter-spacing: .015em;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-auto-rows: var(--row-h);
+      width: var(--grid-w);
+      margin-top: var(--days-gap);
+      margin-left: var(--grid-shift);
+      margin-right: var(--grid-shift);
+    }
+
+    .day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 .35mm;
+      color: var(--ink);
+    }
+
+    .day .num {
+      display: block;
+      font-family: "Jost", sans-serif;
+      font-size: 15pt;
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: .01em;
+    }
+
+    .day .note {
+      display: block;
+      min-height: 2.75mm;
+      margin-top: .65mm;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 7pt;
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+
+    .is-empty { pointer-events: none; }
+
+    @media (max-width: 760px) {
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-top: 16px;
+      }
+      .toolbar-meta { justify-content: flex-start; }
+      .calendar { padding-inline: 8px; }
+    }
+
+    @media print {
+      html, body { background: #fff; }
+      .toolbar { display: none !important; }
+      .calendar {
+        display: block;
+        padding: 0;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+      }
+      .page:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+
+    /* Optional image replacement */
+    .art { position: relative; }
+
+    .art-upload {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8mm;
+      background: rgba(36, 26, 22, .56);
+      color: #fff;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .art:hover .art-upload,
+    .art:focus-within .art-upload {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .upload-input { display: none; }
+
+    .upload-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 1.8mm;
+      padding: 2.5mm 4.4mm;
+      border: 0;
+      border-radius: 999px;
+      background: #fffdf9;
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 11pt;
+      font-weight: 600;
+      letter-spacing: .05em;
+      cursor: pointer;
+      box-shadow: 0 4mm 10mm rgba(22, 14, 12, .24);
+      transition: background .18s ease, transform .18s ease;
+    }
+
+    .upload-btn:hover { background: #f3e8dd; transform: translateY(-.2mm); }
+    .upload-btn:focus-visible,
+    .upload-reset:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .upload-btn:disabled { cursor: progress; opacity: .68; transform: none; }
+
+    .upload-btn svg {
+      width: 4.5mm;
+      height: 4.5mm;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .upload-hint,
+    .upload-rule,
+    .upload-error {
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.4;
+    }
+
+    .upload-hint {
+      margin: 3mm 0 0;
+      font-size: 8pt;
+      font-weight: 500;
+      letter-spacing: .04em;
+    }
+
+    .upload-rule {
+      margin: 1.2mm 0 0;
+      font-size: 7pt;
+      letter-spacing: .04em;
+      color: rgba(255, 255, 255, .72);
+    }
+
+    .upload-reset {
+      appearance: none;
+      margin-top: 2.2mm;
+      padding: 1.2mm 3.4mm;
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .07);
+      color: #fff;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 7pt;
+      letter-spacing: .04em;
+      cursor: pointer;
+    }
+
+    .upload-error {
+      margin: 2mm 0 0;
+      max-width: 78mm;
+      font-size: 7pt;
+      color: #ffd8cc;
+    }
+
+    .upload-reset[hidden],
+    .upload-error[hidden] { display: none; }
+
+    @media print {
+      .art-upload { display: none !important; }
+    }
+
+    @media (hover: none) {
+      .art-upload {
+        opacity: 1;
+        pointer-events: auto;
+        background: rgba(36, 26, 22, .36);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-title">2027日历-A5-左侧装订</div>
+    <div class="toolbar-meta">
+      <span class="spec">A5 148 × 210 mm</span>
+      <span class="spec">左 25 / 其余 15 mm</span>
+      <button class="print-button" type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </header>
+
+  <main class="calendar">
+
+  <section class="page" id="month-01" data-month="1" data-weeks="5" aria-label="January 2027">
+    <figure class="art">
+      <img src="assets/illustrations/01-january.jpg" width="1495" height="1010" alt="January 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 January 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>January</h1>
+      <span class="month-no">01</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="January 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 元旦"><span class="num">1</span><span class="note">元旦</span></div><div class="day" role="gridcell" aria-label="2日 廿五"><span class="num">2</span><span class="note">廿五</span></div><div class="day" role="gridcell" aria-label="3日 廿六"><span class="num">3</span><span class="note">廿六</span></div>
+        <div class="day" role="gridcell" aria-label="4日 廿七"><span class="num">4</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="5日 小寒"><span class="num">5</span><span class="note">小寒</span></div><div class="day" role="gridcell" aria-label="6日 廿九"><span class="num">6</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="7日 三十"><span class="num">7</span><span class="note">三十</span></div><div class="day" role="gridcell" aria-label="8日 腊月"><span class="num">8</span><span class="note">腊月</span></div><div class="day" role="gridcell" aria-label="9日 初二"><span class="num">9</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="10日 初三"><span class="num">10</span><span class="note">初三</span></div>
+        <div class="day" role="gridcell" aria-label="11日 初四"><span class="num">11</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="12日 初五"><span class="num">12</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="13日 初六"><span class="num">13</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="14日 初七"><span class="num">14</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="15日 腊八"><span class="num">15</span><span class="note">腊八</span></div><div class="day" role="gridcell" aria-label="16日 初九"><span class="num">16</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="17日 初十"><span class="num">17</span><span class="note">初十</span></div>
+        <div class="day" role="gridcell" aria-label="18日 十一"><span class="num">18</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="19日 十二"><span class="num">19</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="20日 大寒"><span class="num">20</span><span class="note">大寒</span></div><div class="day" role="gridcell" aria-label="21日 十四"><span class="num">21</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="22日 十五"><span class="num">22</span><span class="note">十五</span></div><div class="day" role="gridcell" aria-label="23日 十六"><span class="num">23</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="24日 十七"><span class="num">24</span><span class="note">十七</span></div>
+        <div class="day" role="gridcell" aria-label="25日 十八"><span class="num">25</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="26日 十九"><span class="num">26</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="27日 二十"><span class="num">27</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="28日 廿一"><span class="num">28</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="29日 廿二"><span class="num">29</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="30日 小年"><span class="num">30</span><span class="note">小年</span></div><div class="day" role="gridcell" aria-label="31日 廿四"><span class="num">31</span><span class="note">廿四</span></div>
+    </div>
+  </section>
+  <section class="page" id="month-02" data-month="2" data-weeks="4" aria-label="February 2027">
+    <figure class="art">
+      <img src="assets/illustrations/02-february.jpg" width="1495" height="1010" alt="February 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 February 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>February</h1>
+      <span class="month-no">02</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="February 日期">
+        <div class="day" role="gridcell" aria-label="1日 廿五"><span class="num">1</span><span class="note">廿五</span></div><div class="day" role="gridcell" aria-label="2日 廿六"><span class="num">2</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="3日 廿七"><span class="num">3</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="4日 立春"><span class="num">4</span><span class="note">立春</span></div><div class="day" role="gridcell" aria-label="5日 廿九"><span class="num">5</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="6日 春节"><span class="num">6</span><span class="note">春节</span></div><div class="day" role="gridcell" aria-label="7日 初二"><span class="num">7</span><span class="note">初二</span></div>
+        <div class="day" role="gridcell" aria-label="8日 初三"><span class="num">8</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="9日 初四"><span class="num">9</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="10日 初五"><span class="num">10</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="11日 初六"><span class="num">11</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="12日 初七"><span class="num">12</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="13日 初八"><span class="num">13</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="14日 初九"><span class="num">14</span><span class="note">初九</span></div>
+        <div class="day" role="gridcell" aria-label="15日 初十"><span class="num">15</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="16日 十一"><span class="num">16</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="17日 十二"><span class="num">17</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="18日 十三"><span class="num">18</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="19日 十四"><span class="num">19</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="20日 元宵节"><span class="num">20</span><span class="note">元宵节</span></div><div class="day" role="gridcell" aria-label="21日 十六"><span class="num">21</span><span class="note">十六</span></div>
+        <div class="day" role="gridcell" aria-label="22日 十七"><span class="num">22</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="23日 十八"><span class="num">23</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="24日 十九"><span class="num">24</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="25日 二十"><span class="num">25</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="26日 廿一"><span class="num">26</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="27日 廿二"><span class="num">27</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="28日 廿三"><span class="num">28</span><span class="note">廿三</span></div>
+    </div>
+  </section>
+  <section class="page" id="month-03" data-month="3" data-weeks="5" aria-label="March 2027">
+    <figure class="art">
+      <img src="assets/illustrations/03-march.jpg" width="1495" height="1010" alt="March 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 March 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>March</h1>
+      <span class="month-no">03</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="March 日期">
+        <div class="day" role="gridcell" aria-label="1日 廿四"><span class="num">1</span><span class="note">廿四</span></div><div class="day" role="gridcell" aria-label="2日 廿五"><span class="num">2</span><span class="note">廿五</span></div><div class="day" role="gridcell" aria-label="3日 廿六"><span class="num">3</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="4日 廿七"><span class="num">4</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="5日 廿八"><span class="num">5</span><span class="note">廿八</span></div><div class="day" role="gridcell" aria-label="6日 惊蛰"><span class="num">6</span><span class="note">惊蛰</span></div><div class="day" role="gridcell" aria-label="7日 三十"><span class="num">7</span><span class="note">三十</span></div>
+        <div class="day" role="gridcell" aria-label="8日 妇女节"><span class="num">8</span><span class="note">妇女节</span></div><div class="day" role="gridcell" aria-label="9日 龙抬头"><span class="num">9</span><span class="note">龙抬头</span></div><div class="day" role="gridcell" aria-label="10日 初三"><span class="num">10</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="11日 初四"><span class="num">11</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="12日 初五"><span class="num">12</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="13日 初六"><span class="num">13</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="14日 初七"><span class="num">14</span><span class="note">初七</span></div>
+        <div class="day" role="gridcell" aria-label="15日 初八"><span class="num">15</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="16日 初九"><span class="num">16</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="17日 初十"><span class="num">17</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="18日 十一"><span class="num">18</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="19日 十二"><span class="num">19</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="20日 十三"><span class="num">20</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="21日 春分"><span class="num">21</span><span class="note">春分</span></div>
+        <div class="day" role="gridcell" aria-label="22日 十五"><span class="num">22</span><span class="note">十五</span></div><div class="day" role="gridcell" aria-label="23日 十六"><span class="num">23</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="24日 十七"><span class="num">24</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="25日 十八"><span class="num">25</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="26日 十九"><span class="num">26</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="27日 二十"><span class="num">27</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="28日 廿一"><span class="num">28</span><span class="note">廿一</span></div>
+        <div class="day" role="gridcell" aria-label="29日 廿二"><span class="num">29</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="30日 廿三"><span class="num">30</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="31日 廿四"><span class="num">31</span><span class="note">廿四</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-04" data-month="4" data-weeks="5" aria-label="April 2027">
+    <figure class="art">
+      <img src="assets/illustrations/04-april.jpg" width="1495" height="1010" alt="April 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 April 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>April</h1>
+      <span class="month-no">04</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="April 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 愚人节"><span class="num">1</span><span class="note">愚人节</span></div><div class="day" role="gridcell" aria-label="2日 廿六"><span class="num">2</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="3日 廿七"><span class="num">3</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="4日 廿八"><span class="num">4</span><span class="note">廿八</span></div>
+        <div class="day" role="gridcell" aria-label="5日 清明"><span class="num">5</span><span class="note">清明</span></div><div class="day" role="gridcell" aria-label="6日 三十"><span class="num">6</span><span class="note">三十</span></div><div class="day" role="gridcell" aria-label="7日 三月"><span class="num">7</span><span class="note">三月</span></div><div class="day" role="gridcell" aria-label="8日 初二"><span class="num">8</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="9日 初三"><span class="num">9</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="10日 初四"><span class="num">10</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="11日 初五"><span class="num">11</span><span class="note">初五</span></div>
+        <div class="day" role="gridcell" aria-label="12日 初六"><span class="num">12</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="13日 初七"><span class="num">13</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="14日 初八"><span class="num">14</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="15日 初九"><span class="num">15</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="16日 初十"><span class="num">16</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="17日 十一"><span class="num">17</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="18日 十二"><span class="num">18</span><span class="note">十二</span></div>
+        <div class="day" role="gridcell" aria-label="19日 十三"><span class="num">19</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="20日 谷雨"><span class="num">20</span><span class="note">谷雨</span></div><div class="day" role="gridcell" aria-label="21日 十五"><span class="num">21</span><span class="note">十五</span></div><div class="day" role="gridcell" aria-label="22日 十六"><span class="num">22</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="23日 十七"><span class="num">23</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="24日 十八"><span class="num">24</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="25日 十九"><span class="num">25</span><span class="note">十九</span></div>
+        <div class="day" role="gridcell" aria-label="26日 二十"><span class="num">26</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="27日 廿一"><span class="num">27</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="28日 廿二"><span class="num">28</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="29日 廿三"><span class="num">29</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="30日 廿四"><span class="num">30</span><span class="note">廿四</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-05" data-month="5" data-weeks="6" aria-label="May 2027">
+    <figure class="art">
+      <img src="assets/illustrations/05-may.jpg" width="1495" height="1010" alt="May 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 May 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>May</h1>
+      <span class="month-no">05</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="May 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 劳动节"><span class="num">1</span><span class="note">劳动节</span></div><div class="day" role="gridcell" aria-label="2日 廿六"><span class="num">2</span><span class="note">廿六</span></div>
+        <div class="day" role="gridcell" aria-label="3日 廿七"><span class="num">3</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="4日 青年节"><span class="num">4</span><span class="note">青年节</span></div><div class="day" role="gridcell" aria-label="5日 廿九"><span class="num">5</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="6日 立夏"><span class="num">6</span><span class="note">立夏</span></div><div class="day" role="gridcell" aria-label="7日 初二"><span class="num">7</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="8日 初三"><span class="num">8</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="9日 母亲节"><span class="num">9</span><span class="note">母亲节</span></div>
+        <div class="day" role="gridcell" aria-label="10日 初五"><span class="num">10</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="11日 初六"><span class="num">11</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="12日 初七"><span class="num">12</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="13日 初八"><span class="num">13</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="14日 初九"><span class="num">14</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="15日 初十"><span class="num">15</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="16日 十一"><span class="num">16</span><span class="note">十一</span></div>
+        <div class="day" role="gridcell" aria-label="17日 十二"><span class="num">17</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="18日 十三"><span class="num">18</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="19日 十四"><span class="num">19</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="20日 十五"><span class="num">20</span><span class="note">十五</span></div><div class="day" role="gridcell" aria-label="21日 十六"><span class="num">21</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="22日 十七"><span class="num">22</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="23日 十八"><span class="num">23</span><span class="note">十八</span></div>
+        <div class="day" role="gridcell" aria-label="24日 十九"><span class="num">24</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="25日 二十"><span class="num">25</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="26日 廿一"><span class="num">26</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="27日 廿二"><span class="num">27</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="28日 廿三"><span class="num">28</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="29日 廿四"><span class="num">29</span><span class="note">廿四</span></div><div class="day" role="gridcell" aria-label="30日 廿五"><span class="num">30</span><span class="note">廿五</span></div>
+        <div class="day" role="gridcell" aria-label="31日 廿六"><span class="num">31</span><span class="note">廿六</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-06" data-month="6" data-weeks="5" aria-label="June 2027">
+    <figure class="art">
+      <img src="assets/illustrations/06-june.jpg" width="1495" height="1010" alt="June 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 June 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>June</h1>
+      <span class="month-no">06</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="June 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 儿童节"><span class="num">1</span><span class="note">儿童节</span></div><div class="day" role="gridcell" aria-label="2日 廿八"><span class="num">2</span><span class="note">廿八</span></div><div class="day" role="gridcell" aria-label="3日 廿九"><span class="num">3</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="4日 三十"><span class="num">4</span><span class="note">三十</span></div><div class="day" role="gridcell" aria-label="5日 五月"><span class="num">5</span><span class="note">五月</span></div><div class="day" role="gridcell" aria-label="6日 初二"><span class="num">6</span><span class="note">初二</span></div>
+        <div class="day" role="gridcell" aria-label="7日 初三"><span class="num">7</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="8日 初四"><span class="num">8</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="9日 端午节"><span class="num">9</span><span class="note">端午节</span></div><div class="day" role="gridcell" aria-label="10日 初六"><span class="num">10</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="11日 初七"><span class="num">11</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="12日 初八"><span class="num">12</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="13日 初九"><span class="num">13</span><span class="note">初九</span></div>
+        <div class="day" role="gridcell" aria-label="14日 初十"><span class="num">14</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="15日 十一"><span class="num">15</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="16日 十二"><span class="num">16</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="17日 十三"><span class="num">17</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="18日 十四"><span class="num">18</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="19日 十五"><span class="num">19</span><span class="note">十五</span></div><div class="day" role="gridcell" aria-label="20日 父亲节"><span class="num">20</span><span class="note">父亲节</span></div>
+        <div class="day" role="gridcell" aria-label="21日 夏至"><span class="num">21</span><span class="note">夏至</span></div><div class="day" role="gridcell" aria-label="22日 十八"><span class="num">22</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="23日 十九"><span class="num">23</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="24日 二十"><span class="num">24</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="25日 廿一"><span class="num">25</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="26日 廿二"><span class="num">26</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="27日 廿三"><span class="num">27</span><span class="note">廿三</span></div>
+        <div class="day" role="gridcell" aria-label="28日 廿四"><span class="num">28</span><span class="note">廿四</span></div><div class="day" role="gridcell" aria-label="29日 廿五"><span class="num">29</span><span class="note">廿五</span></div><div class="day" role="gridcell" aria-label="30日 廿六"><span class="num">30</span><span class="note">廿六</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-07" data-month="7" data-weeks="5" aria-label="July 2027">
+    <figure class="art">
+      <img src="assets/illustrations/07-july.jpg" width="1495" height="1010" alt="July 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 July 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>July</h1>
+      <span class="month-no">07</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="July 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 廿七"><span class="num">1</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="2日 廿八"><span class="num">2</span><span class="note">廿八</span></div><div class="day" role="gridcell" aria-label="3日 廿九"><span class="num">3</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="4日 六月"><span class="num">4</span><span class="note">六月</span></div>
+        <div class="day" role="gridcell" aria-label="5日 初二"><span class="num">5</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="6日 初三"><span class="num">6</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="7日 小暑"><span class="num">7</span><span class="note">小暑</span></div><div class="day" role="gridcell" aria-label="8日 初五"><span class="num">8</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="9日 初六"><span class="num">9</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="10日 初七"><span class="num">10</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="11日 初八"><span class="num">11</span><span class="note">初八</span></div>
+        <div class="day" role="gridcell" aria-label="12日 初九"><span class="num">12</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="13日 初十"><span class="num">13</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="14日 十一"><span class="num">14</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="15日 十二"><span class="num">15</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="16日 十三"><span class="num">16</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="17日 十四"><span class="num">17</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="18日 十五"><span class="num">18</span><span class="note">十五</span></div>
+        <div class="day" role="gridcell" aria-label="19日 十六"><span class="num">19</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="20日 初伏"><span class="num">20</span><span class="note">初伏</span></div><div class="day" role="gridcell" aria-label="21日 十八"><span class="num">21</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="22日 十九"><span class="num">22</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="23日 大暑"><span class="num">23</span><span class="note">大暑</span></div><div class="day" role="gridcell" aria-label="24日 廿一"><span class="num">24</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="25日 廿二"><span class="num">25</span><span class="note">廿二</span></div>
+        <div class="day" role="gridcell" aria-label="26日 廿三"><span class="num">26</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="27日 廿四"><span class="num">27</span><span class="note">廿四</span></div><div class="day" role="gridcell" aria-label="28日 廿五"><span class="num">28</span><span class="note">廿五</span></div><div class="day" role="gridcell" aria-label="29日 廿六"><span class="num">29</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="30日 中伏"><span class="num">30</span><span class="note">中伏</span></div><div class="day" role="gridcell" aria-label="31日 廿八"><span class="num">31</span><span class="note">廿八</span></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-08" data-month="8" data-weeks="6" aria-label="August 2027">
+    <figure class="art">
+      <img src="assets/illustrations/08-august.jpg" width="1495" height="1010" alt="August 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 August 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>August</h1>
+      <span class="month-no">08</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="August 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 建军节"><span class="num">1</span><span class="note">建军节</span></div>
+        <div class="day" role="gridcell" aria-label="2日 七月"><span class="num">2</span><span class="note">七月</span></div><div class="day" role="gridcell" aria-label="3日 初二"><span class="num">3</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="4日 初三"><span class="num">4</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="5日 初四"><span class="num">5</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="6日 初五"><span class="num">6</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="7日 初六"><span class="num">7</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="8日 立秋"><span class="num">8</span><span class="note">立秋</span></div>
+        <div class="day" role="gridcell" aria-label="9日 末伏"><span class="num">9</span><span class="note">末伏</span></div><div class="day" role="gridcell" aria-label="10日 初九"><span class="num">10</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="11日 初十"><span class="num">11</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="12日 十一"><span class="num">12</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="13日 十二"><span class="num">13</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="14日 十三"><span class="num">14</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="15日 十四"><span class="num">15</span><span class="note">十四</span></div>
+        <div class="day" role="gridcell" aria-label="16日 中元节"><span class="num">16</span><span class="note">中元节</span></div><div class="day" role="gridcell" aria-label="17日 十六"><span class="num">17</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="18日 十七"><span class="num">18</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="19日 出伏"><span class="num">19</span><span class="note">出伏</span></div><div class="day" role="gridcell" aria-label="20日 十九"><span class="num">20</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="21日 二十"><span class="num">21</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="22日 廿一"><span class="num">22</span><span class="note">廿一</span></div>
+        <div class="day" role="gridcell" aria-label="23日 处暑"><span class="num">23</span><span class="note">处暑</span></div><div class="day" role="gridcell" aria-label="24日 廿三"><span class="num">24</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="25日 廿四"><span class="num">25</span><span class="note">廿四</span></div><div class="day" role="gridcell" aria-label="26日 廿五"><span class="num">26</span><span class="note">廿五</span></div><div class="day" role="gridcell" aria-label="27日 廿六"><span class="num">27</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="28日 廿七"><span class="num">28</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="29日 廿八"><span class="num">29</span><span class="note">廿八</span></div>
+        <div class="day" role="gridcell" aria-label="30日 廿九"><span class="num">30</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="31日 三十"><span class="num">31</span><span class="note">三十</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-09" data-month="9" data-weeks="5" aria-label="September 2027">
+    <figure class="art">
+      <img src="assets/illustrations/09-september.jpg" width="1495" height="1010" alt="September 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 September 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>September</h1>
+      <span class="month-no">09</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="September 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 八月"><span class="num">1</span><span class="note">八月</span></div><div class="day" role="gridcell" aria-label="2日 初二"><span class="num">2</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="3日 初三"><span class="num">3</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="4日 初四"><span class="num">4</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="5日 初五"><span class="num">5</span><span class="note">初五</span></div>
+        <div class="day" role="gridcell" aria-label="6日 初六"><span class="num">6</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="7日 初七"><span class="num">7</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="8日 初八"><span class="num">8</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="9日 初九"><span class="num">9</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="10日 教师节"><span class="num">10</span><span class="note">教师节</span></div><div class="day" role="gridcell" aria-label="11日 十一"><span class="num">11</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="12日 十二"><span class="num">12</span><span class="note">十二</span></div>
+        <div class="day" role="gridcell" aria-label="13日 十三"><span class="num">13</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="14日 十四"><span class="num">14</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="15日 中秋节"><span class="num">15</span><span class="note">中秋节</span></div><div class="day" role="gridcell" aria-label="16日 十六"><span class="num">16</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="17日 十七"><span class="num">17</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="18日 十八"><span class="num">18</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="19日 十九"><span class="num">19</span><span class="note">十九</span></div>
+        <div class="day" role="gridcell" aria-label="20日 二十"><span class="num">20</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="21日 廿一"><span class="num">21</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="22日 廿二"><span class="num">22</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="23日 廿三"><span class="num">23</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="24日 廿四"><span class="num">24</span><span class="note">廿四</span></div><div class="day" role="gridcell" aria-label="25日 廿五"><span class="num">25</span><span class="note">廿五</span></div><div class="day" role="gridcell" aria-label="26日 廿六"><span class="num">26</span><span class="note">廿六</span></div>
+        <div class="day" role="gridcell" aria-label="27日 廿七"><span class="num">27</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="28日 廿八"><span class="num">28</span><span class="note">廿八</span></div><div class="day" role="gridcell" aria-label="29日 廿九"><span class="num">29</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="30日 九月"><span class="num">30</span><span class="note">九月</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-10" data-month="10" data-weeks="5" aria-label="October 2027">
+    <figure class="art">
+      <img src="assets/illustrations/10-october.jpg" width="1495" height="1010" alt="October 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 October 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>October</h1>
+      <span class="month-no">10</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="October 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 国庆节"><span class="num">1</span><span class="note">国庆节</span></div><div class="day" role="gridcell" aria-label="2日 初三"><span class="num">2</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="3日 初四"><span class="num">3</span><span class="note">初四</span></div>
+        <div class="day" role="gridcell" aria-label="4日 初五"><span class="num">4</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="5日 初六"><span class="num">5</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="6日 初七"><span class="num">6</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="7日 初八"><span class="num">7</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="8日 寒露"><span class="num">8</span><span class="note">寒露</span></div><div class="day" role="gridcell" aria-label="9日 初十"><span class="num">9</span><span class="note">初十</span></div><div class="day" role="gridcell" aria-label="10日 十一"><span class="num">10</span><span class="note">十一</span></div>
+        <div class="day" role="gridcell" aria-label="11日 十二"><span class="num">11</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="12日 十三"><span class="num">12</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="13日 十四"><span class="num">13</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="14日 十五"><span class="num">14</span><span class="note">十五</span></div><div class="day" role="gridcell" aria-label="15日 十六"><span class="num">15</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="16日 十七"><span class="num">16</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="17日 十八"><span class="num">17</span><span class="note">十八</span></div>
+        <div class="day" role="gridcell" aria-label="18日 十九"><span class="num">18</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="19日 二十"><span class="num">19</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="20日 廿一"><span class="num">20</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="21日 廿二"><span class="num">21</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="22日 廿三"><span class="num">22</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="23日 霜降"><span class="num">23</span><span class="note">霜降</span></div><div class="day" role="gridcell" aria-label="24日 廿五"><span class="num">24</span><span class="note">廿五</span></div>
+        <div class="day" role="gridcell" aria-label="25日 廿六"><span class="num">25</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="26日 廿七"><span class="num">26</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="27日 廿八"><span class="num">27</span><span class="note">廿八</span></div><div class="day" role="gridcell" aria-label="28日 廿九"><span class="num">28</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="29日 十月"><span class="num">29</span><span class="note">十月</span></div><div class="day" role="gridcell" aria-label="30日 初二"><span class="num">30</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="31日 初三"><span class="num">31</span><span class="note">初三</span></div>
+    </div>
+  </section>
+  <section class="page" id="month-11" data-month="11" data-weeks="5" aria-label="November 2027">
+    <figure class="art">
+      <img src="assets/illustrations/11-november.jpg" width="1495" height="1010" alt="November 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 November 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>November</h1>
+      <span class="month-no">11</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="November 日期">
+        <div class="day" role="gridcell" aria-label="1日 万圣节"><span class="num">1</span><span class="note">万圣节</span></div><div class="day" role="gridcell" aria-label="2日 初五"><span class="num">2</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="3日 初六"><span class="num">3</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="4日 初七"><span class="num">4</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="5日 初八"><span class="num">5</span><span class="note">初八</span></div><div class="day" role="gridcell" aria-label="6日 初九"><span class="num">6</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="7日 立冬"><span class="num">7</span><span class="note">立冬</span></div>
+        <div class="day" role="gridcell" aria-label="8日 十一"><span class="num">8</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="9日 十二"><span class="num">9</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="10日 十三"><span class="num">10</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="11日 十四"><span class="num">11</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="12日 十五"><span class="num">12</span><span class="note">十五</span></div><div class="day" role="gridcell" aria-label="13日 十六"><span class="num">13</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="14日 十七"><span class="num">14</span><span class="note">十七</span></div>
+        <div class="day" role="gridcell" aria-label="15日 十八"><span class="num">15</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="16日 十九"><span class="num">16</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="17日 二十"><span class="num">17</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="18日 廿一"><span class="num">18</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="19日 廿二"><span class="num">19</span><span class="note">廿二</span></div><div class="day" role="gridcell" aria-label="20日 廿三"><span class="num">20</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="21日 廿四"><span class="num">21</span><span class="note">廿四</span></div>
+        <div class="day" role="gridcell" aria-label="22日 小雪"><span class="num">22</span><span class="note">小雪</span></div><div class="day" role="gridcell" aria-label="23日 廿六"><span class="num">23</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="24日 廿七"><span class="num">24</span><span class="note">廿七</span></div><div class="day" role="gridcell" aria-label="25日 廿八"><span class="num">25</span><span class="note">廿八</span></div><div class="day" role="gridcell" aria-label="26日 廿九"><span class="num">26</span><span class="note">廿九</span></div><div class="day" role="gridcell" aria-label="27日 三十"><span class="num">27</span><span class="note">三十</span></div><div class="day" role="gridcell" aria-label="28日 冬月"><span class="num">28</span><span class="note">冬月</span></div>
+        <div class="day" role="gridcell" aria-label="29日 初二"><span class="num">29</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="30日 初三"><span class="num">30</span><span class="note">初三</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="page" id="month-12" data-month="12" data-weeks="5" aria-label="December 2027">
+    <figure class="art">
+      <img src="assets/illustrations/12-december.jpg" width="1495" height="1010" alt="December 的威廉·莫里斯植物纹样">
+      <div class="art-upload">
+        <input class="upload-input" type="file" accept="image/*" hidden>
+        <button class="upload-btn" type="button" aria-label="上传 December 图片">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M4 16.5v1.5A2 2 0 0 0 6 20h12a2 2 0 0 0 2-2v-1.5"/>
+          </svg>
+          <span class="upload-btn-text">上传图片</span>
+        </button>
+        <p class="upload-hint">建议分辨率 1495 × 1010 px</p>
+        <p class="upload-rule">自动居中裁切填满</p>
+        <button class="upload-reset" type="button" hidden>恢复原图</button>
+        <p class="upload-error" role="alert" hidden></p>
+      </div>
+    </figure>
+    <header class="month-head">
+      <h1>December</h1>
+      <span class="month-no">12</span>
+    </header>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="grid" aria-label="December 日期">
+        <div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div><div class="day" role="gridcell" aria-label="1日 初四"><span class="num">1</span><span class="note">初四</span></div><div class="day" role="gridcell" aria-label="2日 初五"><span class="num">2</span><span class="note">初五</span></div><div class="day" role="gridcell" aria-label="3日 初六"><span class="num">3</span><span class="note">初六</span></div><div class="day" role="gridcell" aria-label="4日 初七"><span class="num">4</span><span class="note">初七</span></div><div class="day" role="gridcell" aria-label="5日 初八"><span class="num">5</span><span class="note">初八</span></div>
+        <div class="day" role="gridcell" aria-label="6日 初九"><span class="num">6</span><span class="note">初九</span></div><div class="day" role="gridcell" aria-label="7日 大雪"><span class="num">7</span><span class="note">大雪</span></div><div class="day" role="gridcell" aria-label="8日 十一"><span class="num">8</span><span class="note">十一</span></div><div class="day" role="gridcell" aria-label="9日 十二"><span class="num">9</span><span class="note">十二</span></div><div class="day" role="gridcell" aria-label="10日 十三"><span class="num">10</span><span class="note">十三</span></div><div class="day" role="gridcell" aria-label="11日 十四"><span class="num">11</span><span class="note">十四</span></div><div class="day" role="gridcell" aria-label="12日 十五"><span class="num">12</span><span class="note">十五</span></div>
+        <div class="day" role="gridcell" aria-label="13日 十六"><span class="num">13</span><span class="note">十六</span></div><div class="day" role="gridcell" aria-label="14日 十七"><span class="num">14</span><span class="note">十七</span></div><div class="day" role="gridcell" aria-label="15日 十八"><span class="num">15</span><span class="note">十八</span></div><div class="day" role="gridcell" aria-label="16日 十九"><span class="num">16</span><span class="note">十九</span></div><div class="day" role="gridcell" aria-label="17日 二十"><span class="num">17</span><span class="note">二十</span></div><div class="day" role="gridcell" aria-label="18日 廿一"><span class="num">18</span><span class="note">廿一</span></div><div class="day" role="gridcell" aria-label="19日 廿二"><span class="num">19</span><span class="note">廿二</span></div>
+        <div class="day" role="gridcell" aria-label="20日 廿三"><span class="num">20</span><span class="note">廿三</span></div><div class="day" role="gridcell" aria-label="21日 廿四"><span class="num">21</span><span class="note">廿四</span></div><div class="day" role="gridcell" aria-label="22日 冬至"><span class="num">22</span><span class="note">冬至</span></div><div class="day" role="gridcell" aria-label="23日 廿六"><span class="num">23</span><span class="note">廿六</span></div><div class="day" role="gridcell" aria-label="24日 平安夜"><span class="num">24</span><span class="note">平安夜</span></div><div class="day" role="gridcell" aria-label="25日 圣诞节"><span class="num">25</span><span class="note">圣诞节</span></div><div class="day" role="gridcell" aria-label="26日 廿九"><span class="num">26</span><span class="note">廿九</span></div>
+        <div class="day" role="gridcell" aria-label="27日 三十"><span class="num">27</span><span class="note">三十</span></div><div class="day" role="gridcell" aria-label="28日 腊月"><span class="num">28</span><span class="note">腊月</span></div><div class="day" role="gridcell" aria-label="29日 初二"><span class="num">29</span><span class="note">初二</span></div><div class="day" role="gridcell" aria-label="30日 初三"><span class="num">30</span><span class="note">初三</span></div><div class="day" role="gridcell" aria-label="31日 初四"><span class="num">31</span><span class="note">初四</span></div><div class="day is-empty" aria-hidden="true"></div><div class="day is-empty" aria-hidden="true"></div>
+    </div>
+  </section>
+  </main>
+
+<script>
+(() => {
+  const TARGET_WIDTH = 1495;
+  const TARGET_HEIGHT = 1010;
+
+  const closeSource = (source) => {
+    if (source && typeof source.close === "function") source.close();
+  };
+
+  const loadSource = async (file) => {
+    if ("createImageBitmap" in window) {
+      try {
+        return await createImageBitmap(file, { imageOrientation: "from-image" });
+      } catch (error) {
+        // Fall through to the HTMLImageElement path.
+      }
+    }
+    return await new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(image);
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Unable to decode image"));
+      };
+      image.src = url;
+    });
+  };
+
+  const renderCover = (source, sourceWidth, sourceHeight) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = TARGET_WIDTH;
+    canvas.height = TARGET_HEIGHT;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is unavailable");
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+
+    // 1) Prefer a width fit. It is usable only when the scaled height covers
+    //    the target; in that case the extra height is cropped top and bottom.
+    const widthScale = TARGET_WIDTH / sourceWidth;
+    const widthFitHeight = sourceHeight * widthScale;
+    let fitMode;
+    if (widthFitHeight >= TARGET_HEIGHT - 0.001) {
+      context.drawImage(
+        source,
+        0,
+        (TARGET_HEIGHT - widthFitHeight) / 2,
+        TARGET_WIDTH,
+        widthFitHeight
+      );
+      fitMode = "width";
+    } else {
+      // 2) Fall back to a height fit and crop the extra width left and right.
+      const heightScale = TARGET_HEIGHT / sourceHeight;
+      const heightFitWidth = sourceWidth * heightScale;
+      context.drawImage(
+        source,
+        (TARGET_WIDTH - heightFitWidth) / 2,
+        0,
+        heightFitWidth,
+        TARGET_HEIGHT
+      );
+      fitMode = "height";
+    }
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => (blob ? resolve({ blob, fitMode }) : reject(new Error("Unable to export image"))),
+        "image/jpeg",
+        0.93
+      );
+    });
+  };
+
+  document.querySelectorAll(".art").forEach((art) => {
+    const image = art.querySelector("img");
+    const input = art.querySelector(".upload-input");
+    const button = art.querySelector(".upload-btn");
+    const buttonText = art.querySelector(".upload-btn-text");
+    const resetButton = art.querySelector(".upload-reset");
+    const rule = art.querySelector(".upload-rule");
+    const errorMessage = art.querySelector(".upload-error");
+    if (!image || !input || !button) return;
+
+    const originalSource = image.getAttribute("src");
+    const originalAlt = image.getAttribute("alt") || "日历插画";
+    const monthName = originalAlt.split(" 的")[0];
+    let currentObjectUrl = null;
+
+    button.setAttribute("aria-label", `上传${monthName}图片`);
+
+    const refreshLabel = () => {
+      buttonText.textContent = art.dataset.uploaded === "true" ? "重新上传" : "上传图片";
+    };
+    const clearError = () => {
+      errorMessage.textContent = "";
+      errorMessage.hidden = true;
+    };
+    const showError = (message) => {
+      errorMessage.textContent = message;
+      errorMessage.hidden = false;
+    };
+
+    button.addEventListener("click", () => input.click());
+
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      clearError();
+
+      if (file.type && !file.type.startsWith("image/")) {
+        showError("请选择图片文件（JPG / PNG / WebP）。");
+        return;
+      }
+
+      button.disabled = true;
+      buttonText.textContent = "处理中…";
+      let source;
+      try {
+        source = await loadSource(file);
+        const sourceWidth = source.width || source.naturalWidth;
+        const sourceHeight = source.height || source.naturalHeight;
+        if (!sourceWidth || !sourceHeight) throw new Error("Empty image");
+
+        const { blob, fitMode } = await renderCover(source, sourceWidth, sourceHeight);
+        closeSource(source);
+
+        const nextUrl = URL.createObjectURL(blob);
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = nextUrl;
+        image.src = nextUrl;
+        art.dataset.uploaded = "true";
+        art.dataset.fitMode = fitMode;
+        rule.textContent = "已替换为自定义图片";
+        resetButton.hidden = false;
+        refreshLabel();
+      } catch (error) {
+        closeSource(source);
+        refreshLabel();
+        showError("无法读取该图片，请换一张 JPG / PNG / WebP。");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    resetButton.addEventListener("click", () => {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+      image.src = originalSource;
+      delete art.dataset.uploaded;
+      delete art.dataset.fitMode;
+      rule.textContent = "自动居中裁切填满";
+      resetButton.hidden = true;
+      clearError();
+      refreshLabel();
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
